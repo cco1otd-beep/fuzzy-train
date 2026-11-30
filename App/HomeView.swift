@@ -62,7 +62,7 @@ struct HomeView: View {
                         Spacer()
                         BroadcastPicker().frame(width: 50, height: 50)
                     }
-                    Text("Escolha “Corrida Pro Leitor” e toque em Iniciar transmissão. Depois abra o app do Uber ou da 99. O aviso aparece como notificação no topo da tela.")
+                    Text("Escolha “Pega ou Larga Leitor” e toque em Iniciar transmissão. Depois abra o app do Uber ou da 99. O aviso aparece como notificação no topo da tela.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -110,7 +110,7 @@ struct HomeView: View {
                     }
                 }
             }
-            .navigationTitle("Corrida Pro")
+            .navigationTitle("Pega ou Larga")
             .onChange(of: pickerItem) { _, item in
                 if let item = item {
                     runTest(item)

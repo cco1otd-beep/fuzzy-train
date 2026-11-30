@@ -47,5 +47,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Corrida Pro build ${{ github.run_number }}
+          name: Pega ou Larga build ${{ github.run_number }}
           files: CorridaPro.ipa

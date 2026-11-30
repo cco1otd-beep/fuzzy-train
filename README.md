@@ -1,4 +1,4 @@
-# Corrida Pro (versão pessoal do Jonas)
+# Pega ou Larga (versão pessoal do Jonas)
 
 App para iPhone que lê a oferta de corrida do Uber e da 99 e avisa **🟢 ACEITA / 🟡 TALVEZ / 🔴 NÃO PEGA**
 com base nas metas de R$/km, R$/hora, nota do passageiro e distância de busca.
@@ -18,9 +18,9 @@ Com conta gratuita o app vale por **7 dias**. Depois é só repetir os passos 4 
 
 ## Como usar
 
-1. Abra o **Corrida Pro** e aceite as notificações.
+1. Abra o **Pega ou Larga** e aceite as notificações.
 2. Aba **Metas**: preencha o que quiser. Campo em branco é ignorado (o custo por km é opcional).
-3. Aba **Início**: toque no ícone ao lado de "Toque no ícone para iniciar", escolha **Corrida Pro Leitor** e *Iniciar transmissão*.
+3. Aba **Início**: toque no ícone ao lado de "Toque no ícone para iniciar", escolha **Pega ou Larga Leitor** e *Iniciar transmissão*.
 4. Abra o Uber ou a 99. Quando chegar uma oferta, o aviso aparece no topo da tela.
 5. No histórico (ou puxando a notificação), marque ✅ Aceitei ou ❌ Recusei.
 

@@ -25,7 +25,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Corrida Pro
+        CFBundleDisplayName: Pega ou Larga
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -52,7 +52,7 @@ targets:
     info:
       path: BroadcastExt/Info.plist
       properties:
-        CFBundleDisplayName: Corrida Pro Leitor
+        CFBundleDisplayName: Pega ou Larga Leitor
         NSExtension:
           NSExtensionPointIdentifier: com.apple.broadcast-services-upload
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
