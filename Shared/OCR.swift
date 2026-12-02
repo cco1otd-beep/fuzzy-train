@@ -3,9 +3,9 @@ import Vision
 import CoreImage
 
 enum OCR {
-    /// Recorta a parte de baixo da tela (onde fica o cartão da oferta) e reduz o tamanho,
-    /// para gastar pouca memória e ler rápido.
-    static func prepare(_ image: CIImage, bottomFraction: CGFloat, targetWidth: CGFloat = 900) -> CIImage {
+    /// Reduz o tamanho da imagem (e, se quiser, recorta a parte de baixo) para gastar pouca
+    /// memória e ler rápido.
+    static func prepare(_ image: CIImage, bottomFraction: CGFloat = 1.0, targetWidth: CGFloat = 800) -> CIImage {
         let e = image.extent
         guard e.width > 0, e.height > 0 else { return image }
         let crop = CGRect(x: e.minX, y: e.minY, width: e.width, height: e.height * bottomFraction)
@@ -36,11 +36,9 @@ enum OCR {
         return out
     }
 
-    /// Usado no teste com print: tenta só a parte de baixo e, se não achar, a tela inteira.
-    static func analyze(_ image: CIImage) -> (lines: [OCRLine], parsed: ParsedOffer?) {
-        let a = recognize(prepare(image, bottomFraction: 0.65))
-        if let p = OfferParser.parse(lines: a) { return (a, p) }
-        let b = recognize(prepare(image, bottomFraction: 1.0))
-        return (b, OfferParser.parse(lines: b))
+    /// Lê a tela inteira (as ofertas podem estar no topo, no meio ou embaixo).
+    static func analyze(_ image: CIImage) -> (lines: [OCRLine], parsed: [ParsedOffer]) {
+        let lines = recognize(prepare(image))
+        return (lines, OfferParser.parseAll(lines: lines))
     }
 }

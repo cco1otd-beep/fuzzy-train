@@ -10,8 +10,7 @@ class SampleHandler: RPBroadcastSampleHandler {
     private var frames = 0
     private var lastRun = Date.distantPast
     private var lastBeat = Date.distantPast
-    private var lastKey = ""
-    private var lastKeyDate = Date.distantPast
+    private var seen: [String: Date] = [:]
     private var lastOfferDate: Date? = nil
 
     override func broadcastStarted(withSetupInfo setupInfo: [String: NSObject]?) {
@@ -51,8 +50,7 @@ class SampleHandler: RPBroadcastSampleHandler {
             image = image.oriented(o)
         }
 
-        let prepared = OCR.prepare(image, bottomFraction: 0.65)
-        let lines = OCR.recognize(prepared)
+        let lines = OCR.recognize(OCR.prepare(image))
         if lines.isEmpty { return }
 
         // guarda o texto lido quando há algum valor em R$ (ajuda a diagnosticar)
@@ -60,26 +58,30 @@ class SampleHandler: RPBroadcastSampleHandler {
             store.writeLastOCR(lines)
         }
 
-        guard let parsed = OfferParser.parse(lines: lines) else { return }
+        let parsedList = OfferParser.parseAll(lines: lines)
+        if parsedList.isEmpty { return }
 
-        let key = String(format: "%.2f|%.1f|%.1f", parsed.price, parsed.pickupKm, parsed.tripKm)
         let now = Date()
-        if key == lastKey && now.timeIntervalSince(lastKeyDate) < 90 { return }
-        lastKey = key
-        lastKeyDate = now
-        lastOfferDate = now
+        // esquece ofertas antigas da lista de repetidas
+        seen = seen.filter { now.timeIntervalSince($0.value) < 90 }
 
         let goals = store.loadGoals()
-        let offer = Evaluator.evaluate(parsed, goals: goals)
-        store.append(offer)
-        notify(offer)
+        for parsed in parsedList {
+            let key = String(format: "%@|%.2f|%.1f|%.1f", parsed.platform, parsed.price, parsed.pickupKm, parsed.tripKm)
+            if seen[key] != nil { continue }
+            seen[key] = now
+            lastOfferDate = now
+
+            let offer = Evaluator.evaluate(parsed, goals: goals)
+            store.append(offer)
+            notify(offer)
+        }
     }
 
     private func notify(_ o: Offer) {
         let content = UNMutableNotificationContent()
-        let hour = Fmt.num(o.perHour, 0)
-        content.title = "\(o.verdict.emoji) \(o.verdict.rawValue) · R$ \(Fmt.num(o.perKm))/km · R$ \(hour)/h"
-        var body = "\(Fmt.money(o.price)) · \(Fmt.num(o.totalKm, 1)) km · \(Fmt.num(o.totalMin, 0)) min"
+        content.title = "\(o.verdict.emoji) \(o.verdict.rawValue) · \(Fmt.money(o.price)) · \(o.platform)"
+        var body = "R$ \(Fmt.num(o.perKm))/km · R$ \(Fmt.num(o.perHour, 0))/h · \(Fmt.num(o.totalKm, 1)) km · \(Fmt.num(o.totalMin, 0)) min"
         body += " · busca \(Fmt.num(o.pickupKm, 1)) km"
         if let r = o.rating { body += " · nota \(Fmt.num(r))" }
         body += "\n\(o.reason)"

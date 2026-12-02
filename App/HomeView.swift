@@ -16,8 +16,7 @@ struct BroadcastPicker: UIViewRepresentable {
 
 struct TestResult {
     var text: String
-    var parsed: ParsedOffer?
-    var offer: Offer?
+    var offers: [Offer]
 }
 
 struct HomeView: View {
@@ -75,12 +74,14 @@ struct HomeView: View {
                         ProgressView()
                     }
                     if let t = test {
-                        if let o = t.offer {
-                            OfferCard(offer: o)
-                            if let p = t.parsed {
-                                Text("Lido como: \(p.platform) \(p.category) · busca \(Fmt.num(p.pickupKm, 1)) km / \(Fmt.num(p.pickupMin, 0)) min · viagem \(Fmt.num(p.tripKm, 1)) km / \(Fmt.num(p.tripMin, 0)) min")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                        if !t.offers.isEmpty {
+                            ForEach(t.offers) { o in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("\(o.platform) \(o.category) · busca \(Fmt.num(o.pickupKm, 1)) km / \(Fmt.num(o.pickupMin, 0)) min · viagem \(Fmt.num(o.tripKm, 1)) km / \(Fmt.num(o.tripMin, 0)) min")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    OfferCard(offer: o)
+                                }
                             }
                         } else {
                             Text("Não consegui ler a oferta neste print.")
@@ -124,17 +125,15 @@ struct HomeView: View {
         test = nil
         let goals = model.goals
         Task {
-            var result = TestResult(text: "", parsed: nil, offer: nil)
+            var result = TestResult(text: "", offers: [])
             if let data = try? await item.loadTransferable(type: Data.self),
                let ui = UIImage(data: data),
                let ci = CIImage(image: ui) {
                 let r = await Task.detached(priority: .userInitiated) { () -> TestResult in
                     let a = OCR.analyze(ci)
                     let text = a.lines.sorted { $0.box.midY > $1.box.midY }.map { $0.text }.joined(separator: "\n")
-                    if let p = a.parsed {
-                        return TestResult(text: text, parsed: p, offer: Evaluator.evaluate(p, goals: goals))
-                    }
-                    return TestResult(text: text, parsed: nil, offer: nil)
+                    let offers = a.parsed.map { Evaluator.evaluate($0, goals: goals) }
+                    return TestResult(text: text, offers: offers)
                 }.value
                 result = r
             }
